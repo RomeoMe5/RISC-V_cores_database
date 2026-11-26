@@ -1,6 +1,6 @@
 # RISC-V cores database
 
-The repository contains a catalog of 100 open-source RISC-V processor core
+The repository contains a catalog of 96 RISC-V processor core
 implementations (18 attributes per core), their classification, and the
 results of a comparative synthesis of 15 cores on the open PDKs sky130A and
 gf180mcuC using OpenLane 2.

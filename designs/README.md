@@ -16,12 +16,12 @@ The repository "Development of a RISC-V cores repository and classifier" was cre
 
 The repository includes several key components:
 
-1. A database of 100 RISC-V core implementations;
+1. A database of 96 RISC-V core implementations;
 
 The summary table (Excel) contains information on each core:
 core name, link, description, classification attributes, architecture (bits), OS support, target application, features, license, developer country, developer, release date, core support status, data processing type, HDL language, microarchitecture implementation, instruction support, core application.
 
-2. A classification tree in PDF format;
+2. A classification tree;
 
 It presents the visual structure of the core attributes and is used for visual comparison of cores and navigation through the database.
 
@@ -50,7 +50,7 @@ The `designs/results/` directory contains all numerical results of the project:
 | `sky130A_metrics/*.csv` | 15 files (one per run): 93 columns — all flow metrics, run configuration and its tag |
 | `gf180mcuC_metrics/*.csv` | 13 files, same format |
 | `metrics_summary.csv` | summary table for all 28 runs: area, utilization, cell count, wire length and vias, timing (WNS/TNS), power, runtimes, configuration and tag of each run |
-| `RISC-V_cores_database.xlsx` | catalog of 100 cores, 18 attributes |
+| `RISC-V_cores_database.xlsx` | catalog of 96 cores, 18 attributes |
 | `classification_tree.pdf` | classification tree |
 
 The runs were performed in the OpenLane 2 container (the version is pinned in `flake.nix`/`flake.lock`: rev e56eac03 dated 06.09.2024) with the `run_designs.py` script. All runs used a 100 ns (10 MHz) clock period constraint. The run tag and the full set of configuration overrides (FP_CORE_UTIL, STD_CELL_LIBRARY and others) are recorded in the `config` column of the corresponding CSV file.
@@ -66,42 +66,28 @@ Notes on the metrics:
 
 Based on the collected RISC-V cores database, the diagrams below reflect the distribution of implementations by the main classification attributes.
 
-### Distribution by developer country
+### Distribution by developer country, HDL language, and license type
 <p align="center">
-  <img width="512" height="521" alt="Country distribution" src="results/pie_chart_country_distribution.png" />
+  <img width="1200" height="658" alt="Catalog distributions: developer country, HDL language, license type" src="results/pie_charts_distributions.png" />
 </p>
 <p align="center">
-  Fig. 1 — Distribution of IP cores by developer country.
+  Fig. 1 — Distribution of IP cores by (a) developer country, (b) HDL language, and (c) license type.
 </p>
-The "Developer country" field contains 21 unique values. The largest shares are held by: USA — 27 % of implementations, China — 21 %, Russia — 7 %, France — 7 %.
+The "Developer country" field contains 21 unique values. The largest shares are held by: USA — 27 % of implementations, China — 22 %, Russia — 7 %, France — 7 %.
 The distribution confirms the active participation of China and the USA in the development of the RISC-V architecture. European countries and Russia are represented by smaller shares, which reflects the global but uneven character of the development distribution.
 
-### Distribution by HDL language
-<p align="center">
-  <img width="512" height="267" alt="HDL distribution" src="results/pie_chart_hdl_distribution.png" />
-</p>
-<p align="center">
-  Fig. 2 — Distribution of IP cores by HDL language.
-</p>
-The "HDL language" field contains 9 unique values. The largest shares are held by: Verilog — 28 %, SystemVerilog — 28 %, unknown — 22 %; followed by Chisel — 8 %, VHDL — 8 %, SpinalHDL — 2 %, Bluespec SystemVerilog — 2 %, nMigen — 1 %, TL-Verilog — 1 %.
-The distribution of the "HDL language" field shows that the main hardware description languages used in the development of RISC-V cores are Verilog and SystemVerilog, which account for more than half of all implementations. This reflects their status as the most widespread tools in the digital design industry. The significant share of the "Unknown" category (22 %) indicates incomplete data due to closed repositories.
+The "HDL language" field contains 9 unique values. The largest shares are held by: Verilog — 28 %, SystemVerilog — 27 %, unknown — 23 %; followed by Chisel — 8 %, VHDL — 7 %, SpinalHDL — 2 %, Bluespec SystemVerilog — 2 %, nMigen — 1 %, TL-Verilog — 1 %.
+The distribution of the "HDL language" field shows that the main hardware description languages used in the development of RISC-V cores are Verilog and SystemVerilog, which account for more than half of all implementations. This reflects their status as the most widespread tools in the digital design industry. The significant share of the "Unknown" category (23 %) indicates incomplete data due to closed repositories.
 
-### Distribution by license
-<p align="center">
-  <img width="512" height="288" alt="License distribution" src="results/pie_chart_license_distribution.png" />
-</p>
-<p align="center">
-  Fig. 3 — Distribution of IP cores by license.
-</p>
-The "License" field contains 11 unique values. The largest shares are held by: proprietary — 38 %, Apache 2.0 — 25 %, BSD — 14 %; followed by MIT — 11 %, GPL-3.0 — 3 %, ISC — 2 %, Solderpad — 2 %, commercial — 2 %, Mulan PSL v2 — 1 %, zlib — 1 %, open-source — 1 %.
-The analysis of the "License" field distribution shows that most RISC-V core implementations are distributed under proprietary licenses (38 %), which indicates a significant share of closed or commercial developments. At the same time, Apache 2.0 (25 %) and BSD (14 %) hold notable positions, reflecting the active use of open licenses in academic and research projects. This balance demonstrates the coexistence of both open and commercial approaches in RISC-V implementations.
+The "License" field contains 10 unique values. The largest shares are held by: proprietary — 40 %, Apache 2.0 — 24 %, BSD — 14 %; followed by MIT — 12 %, GPL-3.0 — 3 %, ISC — 2 %, Solderpad — 2 %, commercial — 2 %, Mulan PSL v2 — 1 %, open-source — 1 %.
+The analysis of the "License" field distribution shows that most RISC-V core implementations are distributed under proprietary licenses (40 %), which indicates a significant share of closed or commercial developments. At the same time, Apache 2.0 (24 %) and BSD (14 %) hold notable positions, reflecting the active use of open licenses in academic and research projects. This balance demonstrates the coexistence of both open and commercial approaches in RISC-V implementations.
 
 ### Distribution by data processing type
 <p align="center">
   <img width="512" height="527" alt="Data processing type distribution" src="results/pie_chart_type_distribution.png" />
 </p>
 <p align="center">
-  Fig. 4 — Distribution of IP cores by data processing type.
+  Fig. 2 — Distribution of IP cores by data processing type.
 </p>
 The "Data processing type" field contains 2 unique values. The scalar type — 79 %, vector — 21 %.
 The "Data processing type" field shows that the overwhelming majority of RISC-V core implementations belong to the scalar data processing type (79 %). This indicates the prevalence of compact and universal solutions aimed at embedded and basic computing systems. Vector cores (21 %) hold a smaller share, which is explained by their higher complexity and narrow specialization, predominantly in high-performance and research projects.
@@ -136,7 +122,7 @@ The table presents the synthesis results of 15 RISC-V cores in the SkyWater 130 
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | cv32e40p | cv32e40p_core | 1h2m50s | 0h44m31s | 42.34 | 0.584 | 0.236 | 21301 | 1247091 | 199434 | 0.00 | 0.0 | met | 2.245 |
 | darkriscv | darkriscv | 0h30m31s | 0h26m4s | 61.46 | 0.181 | 0.102 | 7471 | 339394 | 67472 | 0.00 | 0.0 | met | 2.810 |
-| fedar-f1 | CPU | 5h26m52s | 4h46m28s | 27.45 | 1.811 | 0.484 | 54118 | 3048005 | 438939 | -247.83 | -18278.6 | violated | 247.401 |
+| fedar-f1 | CPU | 5h26m52s | 4h46m28s | 27.45 | 1.811 | 0.484 | 54118 | 3048005 | 438939 | -247.83 | -18278.6 | violated | n/a |
 | femtorv32_petitbateau | FemtoRV32 | 1h30m43s | 0h55m18s | 23.85 | 1.680 | 0.390 | 33204 | 3383382 | 326538 | 0.00 | 0.0 | met | 69.400 |
 | femtorv32_quark | FemtoRV32 | 0h12m32s | 0h8m48s | 62.21 | 0.161 | 0.092 | 6351 | 283972 | 56940 | 0.00 | 0.0 | met | 3.290 |
 | hazard3 | hazard3_core | 0h28m38s | 0h21m38s | 58.59 | 0.259 | 0.142 | 11160 | 473599 | 96726 | 0.00 | 0.0 | met | 3.951 |
@@ -155,6 +141,7 @@ Notes:
 - Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met (the margin is unknown, see the "Results database" section).
 - fedar-f1: constraint violation — worst signoff path 347.83 ns, Fmax ≈ 2.87 MHz.
 - Power — an OpenSTA estimate, typical corner (no activity data). For runs that violate the constraint, the constrained operating point is unrealizable (Fmax < 10 MHz), so the power value is not interpretable as the core's power consumption.
+- Power is not reported for runs that violate the 100 ns constraint: the constrained operating point is unrealizable for these designs, so the default-activity OpenSTA estimate at the unconstrained operating point has no physical meaning and is not used for comparison.
 - Cells — the cell count of the post-synthesis netlist.
 - The run tag and configuration of each core — in the corresponding CSV file in `sky130A_metrics/` (the `config` column).
 
@@ -165,7 +152,7 @@ The table presents the synthesis results of 13 RISC-V cores in the GlobalFoundri
 | Design | Top Module | Total Runtime | Routed Runtime | Core Util (%) | Die Area (mm²) | Std-Cell Area (mm²) | Cells (after synthesis) | Wire Length (µm) | Vias | WNS (ns) | TNS (ns) | Timing @100 ns | Power (mW) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | darkriscv | darkriscv | 0h10m3s | 0h5m55s | 64.66 | 2.320 | 0.352 | 8050 | 781932 | 89585 | 0.00 | 0.0 | met | 53.904 |
-| fedar-f1 | CPU | 5h26m8s | 4h36m30s | 44.14 | 21.280 | 2.300 | 65045 | 6124273 | 591805 | -495.25 | -36414.9 | violated | 173900.0 |
+| fedar-f1 | CPU | 5h26m8s | 4h36m30s | 44.14 | 21.280 | 2.300 | 65045 | 6124273 | 591805 | -495.25 | -36414.9 | violated | n/a |
 | femtorv32_petitbateau | FemtoRV32 | 1h11m26s | 0h34m42s | 21.96 | 31.123 | 1.679 | 37438 | 7621747 | 454136 | 0.00 | 0.0 | met | 1452.0 |
 | femtorv32_quark | FemtoRV32 | 0h9m16s | 0h4m58s | 49.03 | 2.769 | 0.320 | 7084 | 724954 | 76147 | 0.00 | 0.0 | met | 51.104 |
 | hazard3 | hazard3_core | 0h21m0s | 0h10m29s | 52.43 | 4.374 | 0.549 | 14406 | 1308899 | 152307 | 0.00 | 0.0 | met | 122.007 |
@@ -173,9 +160,9 @@ The table presents the synthesis results of 13 RISC-V cores in the GlobalFoundri
 | picorv32 | picorv32 | 0h11m59s | 0h7m1s | 64.00 | 2.672 | 0.403 | 9212 | 860573 | 99136 | 0.00 | 0.0 | met | 47.105 |
 | riscv-crypto | riscv_crypto_fu | 0h9m32s | 0h5m14s | 53.86 | 1.993 | 0.251 | 6188 | 688371 | 70106 | 0.00 | 0.0 | met | 483.003 |
 | schoolriscv | sm_top | 0h5m34s | 0h3m45s | 69.59 | 1.328 | 0.213 | 5767 | 385396 | 48178 | 0.00 | 0.0 | met | 2.072 |
-| scr1 | scr1_core_top | 1h24m57s | 0h41m11s | 53.81 | 8.693 | 1.133 | 28377 | 3140255 | 315074 | -17.63 | -21.1 | violated | 89.114 |
+| scr1 | scr1_core_top | 1h24m57s | 0h41m11s | 53.81 | 8.693 | 1.133 | 28377 | 3140255 | 315074 | -17.63 | -21.1 | violated | n/a |
 | serv | serv_top | 0h2m4s | 0h1m21s | 30.39 | 0.640 | 0.043 | 944 | 80954 | 9377 | 0.00 | 0.0 | met | 4.181 |
-| ssrv | ssrv_top | 4h6m30s | 1h27m31s | 24.03 | 67.893 | 4.033 | 83109 | 14797978 | 1052763 | -4.72 | -24.1 | violated | 977.064 |
+| ssrv | ssrv_top | 4h6m30s | 1h27m31s | 24.03 | 67.893 | 4.033 | 83109 | 14797978 | 1052763 | -4.72 | -24.1 | violated | n/a |
 | vexriscv | VexRiscv | 0h13m4s | 0h7m39s | 62.46 | 2.613 | 0.385 | 10566 | 800749 | 106624 | 0.00 | 0.0 | met | 65.505 |
 
 Notes:
@@ -183,6 +170,7 @@ Notes:
 - Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met (the margin is unknown, see the "Results database" section).
 - Constraint violations: fedar-f1 — worst signoff path 595.25 ns (Fmax ≈ 1.68 MHz); scr1 — 117.63 ns (Fmax ≈ 8.50 MHz); ssrv — 104.72 ns (Fmax ≈ 9.55 MHz).
 - Power — an OpenSTA estimate, typical corner (no activity data). For runs that violate the constraint, the constrained operating point is unrealizable (Fmax < 10 MHz), so the power value is not interpretable as the core's power consumption.
+- Power is not reported for runs that violate the 100 ns constraint: the constrained operating point is unrealizable for these designs, so the default-activity OpenSTA estimate at the unconstrained operating point has no physical meaning and is not used for comparison.
 - Cells — the cell count of the post-synthesis netlist.
 - The run tag and configuration of each core — in the corresponding CSV file in `gf180mcuC_metrics/` (the `config` column).
 
@@ -200,7 +188,7 @@ Core utilization varies from 9.64 % (serv) to 62.21 % (femtorv32_quark). Since e
 
 3. Power consumption (estimate)
 
-Smallest: schoolriscv — 0.101 mW. Largest: fedar-f1 — 247.401 mW.
+Smallest: schoolriscv — 0.101 mW. Largest: femtorv32_petitbateau — 69.400 mW (among the compliant runs; the power of the violating run, fedar-f1, is not reported).
 
 4. Routing
 
@@ -218,7 +206,7 @@ Smallest die area: serv — 0.640 mm². Largest: ssrv — 67.893 mm².
 
 3. Power consumption (estimate)
 
-Smallest: schoolriscv — 2.072 mW. Largest: fedar-f1 — 173.9 W.
+Smallest: schoolriscv — 2.072 mW. Largest: femtorv32_petitbateau — 1452.027 mW (among the compliant runs; the power of the violating runs — fedar-f1, scr1, ssrv — is not reported).
 
 4. Routing
 
