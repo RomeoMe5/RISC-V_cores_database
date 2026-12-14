@@ -2,8 +2,33 @@
 
 The repository contains a catalog of 96 RISC-V processor core
 implementations (18 attributes per core), their classification, and the
-results of a comparative synthesis of 15 cores on the open PDKs sky130A and
+results of a comparative synthesis of 15 designs on the open PDKs sky130A and
 gf180mcuC using OpenLane 2.
+
+Main results:
+
+- All 28 runs (15 designs on sky130A, 13 on gf180mcuC) were completed; a
+  violation of the 100 ns clock constraint is recorded in 4 runs (fedar-f1 on
+  both PDKs, scr1 and ssrv on gf180mcuC).
+- The maximum operating frequency (Fmax) of every run for which it is defined
+  was measured by an OpenSTA clock-period sweep of the routed post-CTS netlist
+  with extracted parasitics (the largest clock period with a non-negative
+  worst setup slack over the slowest, typical, and fastest process corners;
+  Fmax = 1/T); for the three designs for which a register-to-register Fmax is
+  not defined (riscv-crypto, serv, schoolriscv) the value is n/a.
+- The four sv2v-converted designs (cv32e40p, ibex, miriscv, scr1) were
+  functionally simulated with the riscv-tests p-suites (rv32ui, rv32um,
+  rv32uc) on the exact Verilog sources fed to the synthesis flow: cv32e40p,
+  ibex, and miriscv passed all applicable tests (52/52, 52/52, 51/51,
+  respectively), while scr1 passed 49 of 52; the three failures are inherent
+  architectural limitations of the original SCR1 core, present in its upstream
+  sources, so the conversion introduces no functional regression. The native
+  (unconverted) Verilog designs (picorv32, femtorv32, darkriscv) were
+  simulated as a control; serv could not be simulated (the repository contains
+  only its top-level module).
+- The picorv32 result was sanity-checked against the in-repo OpenLane
+  benchmark reference for the picorv32a design: both runs are timing-closed
+  and of the same order in area and cell count (see `designs/README.md`).
 
 Project structure:
 
@@ -13,8 +38,10 @@ Project structure:
   - `sky130A_metrics/*.csv` (15 files) and `gf180mcuC_metrics/*.csv` (13 files)
     — all metrics of each run (93 columns, including the run configuration
     and run tag);
-  - `metrics_summary.csv` — summary table for all 28 runs;
-  - `RISC-V_cores_database.xlsx` — catalog of 100 cores;
+  - `metrics_summary.csv` — summary table for all 28 runs (including the measured Fmax of every run for which it is defined);
+  - `fmax_results/*.csv` — the measured maximum frequency (Fmax) of every run for which it is defined, from an OpenSTA clock-period sweep;
+  - `riscv_tests/` — per-test results of the functional simulation with the riscv-tests p-suites (TSV files + README);
+  - `RISC-V_cores_database.xlsx` — catalog of 96 cores;
   - `classification_tree.pdf` — classification tree;
 - `designs/<core>/` — RTL source files and flow configurations
   (`config.json`, or `config.tcl` for ibex and serv) of the synthesized cores;

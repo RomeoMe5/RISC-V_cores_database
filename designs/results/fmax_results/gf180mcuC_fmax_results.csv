@@ -1,0 +1,10 @@
+design,pdk,fmax_mhz,fmax_period_ns,slack_at_100ns
+darkriscv,gf180mcuC,27.585,36.2513,47.1905
+femtorv32_petitbateau,gf180mcuC,19.807,50.4882,36.1487
+femtorv32_quark,gf180mcuC,36.556,27.3556,55.5228
+hazard3,gf180mcuC,19.430,51.4657,31.4987
+miriscv,gf180mcuC,25.075,39.8808,44.9846
+picorv32,gf180mcuC,35.779,27.9495,55.9224
+riscv-crypto,gf180mcuC,NA,NA,23.3043
+serv,gf180mcuC,NA,NA,NA
+vexriscv,gf180mcuC,45.617,21.9217,49.7133

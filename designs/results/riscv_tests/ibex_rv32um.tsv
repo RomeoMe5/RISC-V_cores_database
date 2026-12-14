@@ -1,0 +1,8 @@
+rv32um-p-divu	PASS
+rv32um-p-div	PASS
+rv32um-p-mulhsu	PASS
+rv32um-p-mulhu	PASS
+rv32um-p-mulh	PASS
+rv32um-p-mul	PASS
+rv32um-p-remu	PASS
+rv32um-p-rem	PASS

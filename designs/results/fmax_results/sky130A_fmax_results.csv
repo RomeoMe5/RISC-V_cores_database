@@ -1,0 +1,14 @@
+design,pdk,fmax_mhz,fmax_period_ns,slack_at_100ns
+cv32e40p,sky130A,37.954,26.3478,21.2030
+darkriscv,sky130A,50.868,19.6589,62.3622
+femtorv32_petitbateau,sky130A,30.829,32.4372,57.9936
+femtorv32_quark,sky130A,60.989,16.3965,65.4777
+hazard3,sky130A,33.500,29.8506,51.9153
+ibex,sky130A,30.647,32.6295,25.7267
+miriscv,sky130A,42.613,23.4669,54.8696
+picorv32,sky130A,61.400,16.2867,58.3698
+riscv-crypto,sky130A,NA,NA,40.7590
+scr1,sky130A,13.735,72.8068,12.0855
+serv,sky130A,NA,NA,NA
+ssrv,sky130A,22.447,44.5492,20.4523
+vexriscv,sky130A,78.527,12.7344,53.8330

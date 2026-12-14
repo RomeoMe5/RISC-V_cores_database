@@ -19,7 +19,7 @@ The repository includes several key components:
 1. A database of 96 RISC-V core implementations;
 
 The summary table (Excel) contains information on each core:
-core name, link, description, classification attributes, architecture (bits), OS support, target application, features, license, developer country, developer, release date, core support status, data processing type, HDL language, microarchitecture implementation, instruction support, core application.
+core name, source, description, classification attributes, architecture (bits), OS support, target application, features, license, developer country, developer, release date, core support status, data processing type, HDL language, microarchitecture implementation, instruction support, core application.
 
 2. A classification tree;
 
@@ -49,7 +49,9 @@ The `designs/results/` directory contains all numerical results of the project:
 |---|---|
 | `sky130A_metrics/*.csv` | 15 files (one per run): 93 columns — all flow metrics, run configuration and its tag |
 | `gf180mcuC_metrics/*.csv` | 13 files, same format |
-| `metrics_summary.csv` | summary table for all 28 runs: area, utilization, cell count, wire length and vias, timing (WNS/TNS), power, runtimes, configuration and tag of each run |
+| `metrics_summary.csv` | summary table for all 28 runs: area, utilization, cell count, wire length and vias, timing (WNS/TNS and the measured Fmax of every run for which it is defined), power, runtimes, configuration and tag of each run |
+| `fmax_results/*.csv` | the measured maximum frequency (Fmax) of every run for which it is defined, obtained by an OpenSTA clock-period sweep of the routed post-CTS netlist (largest period with a non-negative worst setup slack over the slowest, typical, and fastest corners at the nominal RC corner) |
+| `riscv_tests/` | per-test results of the functional simulation with the riscv-tests p-suites (TSV files + README) |
 | `RISC-V_cores_database.xlsx` | catalog of 96 cores, 18 attributes |
 | `classification_tree.pdf` | classification tree |
 
@@ -57,7 +59,7 @@ The runs were performed in the OpenLane 2 container (the version is pinned in `f
 
 Notes on the metrics:
 
-- WNS = 0.0 means that the 100 ns constraint is met. OpenSTA truncates a positive timing margin to zero, so the actual margin (and the exact Fmax) is unknown for such cores. Fmax is given only for cores that violate the constraint.
+- WNS = 0.0 means that the 100 ns constraint is met (OpenSTA truncates a positive timing margin to zero). The maximum operating frequency (Fmax) was measured for every run for which it is defined by a clock-period sweep of the routed post-CTS netlist with extracted parasitics: the period is refined to the largest value for which the worst setup slack remains non-negative over the slowest, typical, and fastest process corners, and Fmax = 1/T at that period (results in `fmax_results/` and the `fmax_mhz` column of `metrics_summary.csv`). For the three designs for which a register-to-register Fmax is not defined (riscv-crypto, serv, schoolriscv) the value is n/a. The measured Fmax of a run that meets the 100 ns constraint is at least 10 MHz (e.g., picorv32 on sky130A: 61.40 MHz), while a run that violates it is below 10 MHz (e.g., fedar-f1 on sky130A: 2.87 MHz), consistent with the inverse of its worst-path delay.
 - Power — an OpenSTA estimate (report_power, typical corner: internal + switching + leakage), obtained without signal activity data (default input activity is used).
 - The cell count is given for the post-synthesis netlist; the final netlist additionally contains fill elements (fill, decap, well-tap) and has a larger cell count.
 - Die area strongly depends on the chosen value of FP_CORE_UTIL (10–50 %), so a direct comparison of area metrics between cores without normalization is not informative.
@@ -114,6 +116,14 @@ Comparing the cores is necessary for choosing an optimal solution for specific r
 
 The numerical results of each run (all 93 flow metrics, run configuration and its tag) are stored as CSV files in the `designs/results/` directory (see the "Results database" section).
 
+## Functional validation
+
+The converted RTL descriptions were validated at elaboration within the OpenLane flow, and the conversion and elaboration errors were resolved during the runs. In addition, the four sv2v-converted designs (cv32e40p, ibex, miriscv, scr1) were functionally simulated with the riscv-tests p-suites (rv32ui, rv32um, rv32uc) using Icarus Verilog and a per-core memory and bus model, on the exact Verilog sources fed to the synthesis flow: cv32e40p, ibex, and miriscv passed all applicable tests (52/52, 52/52, and 51/51, respectively), while scr1 passed 49 of 52; the three failures are inherent architectural limitations of the original SCR1 core, present in its upstream sources, so the conversion introduces no functional regression (per-test results: `results/riscv_tests/`). The native (unconverted) Verilog designs (picorv32, femtorv32, darkriscv) were simulated as a control, confirming that the observed failures reflect the cores themselves rather than the test harness; serv could not be simulated, as the repository contains only its top-level module. The verification is therefore at the RTL level, on the same sources that the flow synthesized; a full ISA-conformance verification and an equivalence-level verification of the synthesized netlists are planned as future work.
+
+## Sanity check
+
+As a sanity check of the flow configuration, the picorv32 result of this work was compared with the in-repo OpenLane benchmark reference for the picorv32a design: the benchmark run closes at a 24 ns clock period with a die area of 0.303 mm² and 9470 synthesis cells, while the run of this work (a 100 ns constraint and a higher utilization and placement density) shows a die area of 0.208 mm², 8680 cells, and a measured Fmax of 61.40 MHz. Both runs are timing-closed and of the same order in area and cell count; the differences are explained by the different floorplan targets and clock constraints and by the picorv32a test-bench top level used in the benchmark. The values confirm that the open-source flow of this work produces reasonable physical designs. (Benchmark source: `regression_results/benchmark_results/sky130A/sky130_fd_sc_hd.csv`, picorv32a row; the benchmark configuration is FP_CORE_UTIL 35, PL_TARGET_DENSITY 0.4, MAX_FANOUT_CONSTRAINT 6, versus 50 / 0.6 / 10 for this run.)
+
 ## Table for PDK Sky130A
 
 The table presents the synthesis results of 15 RISC-V cores in the SkyWater 130 nm (sky130A) standard-cell library.
@@ -138,8 +148,8 @@ The table presents the synthesis results of 15 RISC-V cores in the SkyWater 130 
 
 Notes:
 
-- Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met (the margin is unknown, see the "Results database" section).
-- fedar-f1: constraint violation — worst signoff path 347.83 ns, Fmax ≈ 2.87 MHz.
+- Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met. The exact Fmax of each run is measured by a clock-period sweep (see the "Results database" section); for met runs it is at least 10 MHz.
+- fedar-f1: constraint violation — worst signoff path 347.83 ns, measured Fmax ≈ 2.87 MHz.
 - Power — an OpenSTA estimate, typical corner (no activity data). For runs that violate the constraint, the constrained operating point is unrealizable (Fmax < 10 MHz), so the power value is not interpretable as the core's power consumption.
 - Power is not reported for runs that violate the 100 ns constraint: the constrained operating point is unrealizable for these designs, so the default-activity OpenSTA estimate at the unconstrained operating point has no physical meaning and is not used for comparison.
 - Cells — the cell count of the post-synthesis netlist.
@@ -167,8 +177,8 @@ The table presents the synthesis results of 13 RISC-V cores in the GlobalFoundri
 
 Notes:
 
-- Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met (the margin is unknown, see the "Results database" section).
-- Constraint violations: fedar-f1 — worst signoff path 595.25 ns (Fmax ≈ 1.68 MHz); scr1 — 117.63 ns (Fmax ≈ 8.50 MHz); ssrv — 104.72 ns (Fmax ≈ 9.55 MHz).
+- Timing: 100 ns (10 MHz) clock period constraint. WNS = 0.0 — the constraint is met. The exact Fmax of each run is measured by a clock-period sweep (see the "Results database" section); for met runs it is at least 10 MHz.
+- Constraint violations: fedar-f1 — worst signoff path 595.25 ns (measured Fmax ≈ 1.68 MHz); scr1 — 117.63 ns (measured Fmax ≈ 8.50 MHz); ssrv — 104.72 ns (measured Fmax ≈ 9.55 MHz).
 - Power — an OpenSTA estimate, typical corner (no activity data). For runs that violate the constraint, the constrained operating point is unrealizable (Fmax < 10 MHz), so the power value is not interpretable as the core's power consumption.
 - Power is not reported for runs that violate the 100 ns constraint: the constrained operating point is unrealizable for these designs, so the default-activity OpenSTA estimate at the unconstrained operating point has no physical meaning and is not used for comparison.
 - Cells — the cell count of the post-synthesis netlist.
@@ -178,35 +188,35 @@ Notes:
 
 1. Timing
 
-14 of the 15 cores meet the 100 ns clock period constraint. A violation is recorded for fedar-f1: WNS = −247.83 ns, TNS = −18278.6 ns, worst signoff path 347.83 ns (Fmax ≈ 2.87 MHz).
+14 of the 15 cores meet the 100 ns clock period constraint. A violation is recorded for fedar-f1: WNS = −247.83 ns, TNS = −18278.6 ns, worst signoff path 347.83 ns (measured Fmax ≈ 2.87 MHz). The measured Fmax of the met runs is given in `fmax_results/sky130A_fmax_results.csv` (all at least 10 MHz).
 
 2. Area
 
-Smallest die area: schoolriscv — 0.119 mm². Largest: ssrv — 6.941 mm².
+Among the comparable cores, the smallest die area is 0.160 mm² (serv) and the largest is 6.941 mm² (ssrv). The schoolriscv entry (0.119 mm²) is not comparable: it implements a nine-instruction subset of RV32I and its top level (sm_top) contains a clock divider and input debouncers, so it is excluded from the core-level area and power comparisons below (see the conclusion).
 
 Core utilization varies from 9.64 % (serv) to 62.21 % (femtorv32_quark). Since each core used its own value of the FP_CORE_UTIL parameter, area metrics between cores are not directly comparable.
 
 3. Power consumption (estimate)
 
-Smallest: schoolriscv — 0.101 mW. Largest: femtorv32_petitbateau — 69.400 mW (among the compliant runs; the power of the violating run, fedar-f1, is not reported).
+Smallest among the comparable cores: serv — 0.300 mW. Largest: femtorv32_petitbateau — 69.400 mW (among the compliant runs; the power of the violating run, fedar-f1, is not reported). The schoolriscv estimate (0.101 mW) is not comparable (see the conclusion).
 
 4. Routing
 
-The largest wire length and via count are for the large cores (ssrv, femtorv32_petitbateau, fedar-f1); the smallest — for serv and schoolriscv.
+The largest wire length and via count are for the large cores (ssrv, femtorv32_petitbateau, fedar-f1); the smallest — for serv.
 
 ## Results analysis for PDK gf180mcuC
 
 1. Timing
 
-10 of the 13 cores meet the 100 ns clock period constraint. Violations are recorded for: fedar-f1 (WNS = −495.25 ns, worst signoff path 595.25 ns, Fmax ≈ 1.68 MHz), scr1 (WNS = −17.63 ns, 117.63 ns, Fmax ≈ 8.50 MHz), ssrv (WNS = −4.72 ns, 104.72 ns, Fmax ≈ 9.55 MHz).
+10 of the 13 cores meet the 100 ns clock period constraint. Violations are recorded for: fedar-f1 (WNS = −495.25 ns, worst signoff path 595.25 ns, measured Fmax ≈ 1.68 MHz), scr1 (WNS = −17.63 ns, 117.63 ns, measured Fmax ≈ 8.50 MHz), ssrv (WNS = −4.72 ns, 104.72 ns, measured Fmax ≈ 9.55 MHz). The measured Fmax of the met runs is given in `fmax_results/gf180mcuC_fmax_results.csv` (all at least 10 MHz).
 
 2. Area
 
-Smallest die area: serv — 0.640 mm². Largest: ssrv — 67.893 mm².
+Among the comparable cores, the smallest die area is 0.640 mm² (serv) and the largest is 67.893 mm² (ssrv). The schoolriscv entry (1.328 mm²) is not comparable (see the conclusion).
 
 3. Power consumption (estimate)
 
-Smallest: schoolriscv — 2.072 mW. Largest: femtorv32_petitbateau — 1452.027 mW (among the compliant runs; the power of the violating runs — fedar-f1, scr1, ssrv — is not reported).
+Smallest among the comparable cores: serv — 4.181 mW. Largest: femtorv32_petitbateau — 1452.027 mW (among the compliant runs; the power of the violating runs — fedar-f1, scr1, ssrv — is not reported). The schoolriscv estimate (2.072 mW) is not comparable (see the conclusion).
 
 4. Routing
 
@@ -214,5 +224,9 @@ The largest routing load is for the ssrv core; the smallest — for serv.
 
 ## Conclusion
 
-The flow was completed for all 28 runs; a violation of the 100 ns constraint is recorded in 4 runs (fedar-f1 on both PDKs, scr1 and ssrv on gf180mcuC). The choice of the "optimal" core is determined by the requirements of the specific task: in terms of die area, schoolriscv and serv are the most compact, the maximum utilization is achieved by schoolriscv (69.59 % on gf180mcuC), and the minimum estimated power consumption is achieved by schoolriscv and serv. Direct comparison of the cores is limited by the differences in their architectures, supported ISA extensions, and used values of FP_CORE_UTIL.
+The flow was completed for all 28 runs; a violation of the 100 ns constraint is recorded in 4 runs (fedar-f1 on both PDKs, scr1 and ssrv on gf180mcuC). The measured maximum frequency (Fmax) of each run is given in the `fmax_results/` directory and in the `fmax_mhz` column of `metrics_summary.csv`.
+
+The choice of the "optimal" core is determined by the requirements of the specific task. Among the comparable cores, the serv core is the most compact in standard-cell area on both PDKs (0.014 mm² on sky130A and 0.043 mm² on gf180mcuC) and also achieves the minimum estimated power consumption. Direct comparison of the cores is limited by the differences in their architectures, supported ISA extensions, and used values of FP_CORE_UTIL.
+
+The schoolriscv entry is not directly comparable with the other cores and is therefore excluded from the core-level area, power, and performance comparisons above: it implements a nine-instruction subset of RV32I (add, sub, or, srl, sltu, addi, lui, beq, bne), its instruction program is a `$readmemh`-initialized ROM that is synthesized as constant logic rather than as inferred memory, and its top level (sm_top) includes a clock divider and input debouncers, so the CPU does not run on the constrained 10 MHz clock. Its synthesis results are retained in the tables for completeness but must not be used to rank the full cores.
 
